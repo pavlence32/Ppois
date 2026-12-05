@@ -18,3 +18,4 @@ build/
 *.gcda
 *.gcno.DS_Store
 .aider*
+classes.txt
