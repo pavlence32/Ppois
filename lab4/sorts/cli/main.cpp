@@ -1,6 +1,6 @@
 #include "model/Student.hpp"
-#include "sorting/GnomeSort.hpp"
-#include "sorting/PigeonholeSort.hpp"
+#include "sorts/GnomeSort.hpp"
+#include "sorts/PigeonholeSort.hpp"
 
 #include <array>
 #include <functional>

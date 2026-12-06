@@ -7,8 +7,8 @@
 
 namespace sorting
 {
-template<typename Iterator, typename Compare = std::less<>>
-void gnome_sort(Iterator first, Iterator last, Compare compare = Compare{})
+template<typename Iterator, typename Compare>
+void gnome_sort(Iterator first, Iterator last, Compare compare)
 {
     using Category = typename std::iterator_traits<Iterator>::iterator_category;
     static_assert(std::is_base_of_v<std::bidirectional_iterator_tag, Category>,

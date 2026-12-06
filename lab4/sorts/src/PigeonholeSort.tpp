@@ -10,18 +10,16 @@
 
 namespace sorting
 {
-struct IdentityKey
+template<typename T>
+const T& IdentityKey::operator()(const T& value) const
 {
-    template<typename T>
-    const T& operator()(const T& value) const
-    {
-        return value;
-    }
-};
-template<typename Iterator, typename KeyFunction = IdentityKey>
+    return value;
+}
+
+template<typename Iterator, typename KeyFunction>
 void pigeonhole_sort(Iterator first, Iterator last,
-                     KeyFunction key = KeyFunction{},
-                     std::size_t max_buckets = 1'000'000)
+                     KeyFunction key,
+                     std::size_t max_buckets)
 {
     using Traits = std::iterator_traits<Iterator>;
     using Value = typename Traits::value_type;

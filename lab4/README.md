@@ -1,108 +1,118 @@
-# Lab 4 — Обобщённые сортировки, вариант 4
+# Gnome sort. Pigeonhole sort. Directed graph (incidence matrix)
 
-Первая часть лабораторной работы на C++17: **Gnome sort** и **Pigeonhole sort**.
-Сортировки принимают диапазон итераторов `[first, last)` и работают с обычными
-массивами, `std::array` и `std::vector`, включая пользовательские объекты `Student`.
+## Implemented functionality
 
-## Структура
+- Generic Gnome sort and Pigeonhole sort for iterator ranges and user-defined objects.
+- Sorting numbers and `Student` objects with custom comparators or integer keys.
+- A generic directed graph implemented using an incidence matrix.
+- Graph operations for adding, removing, and checking vertices and edges.
+- Vertex and edge degree calculations.
+- Bidirectional, reverse, and const iterators for vertices, edges, incident edges, and outgoing neighbors.
+- Removal of vertices and edges through iterators.
+- Graph copying, assignment, clearing, and comparison operators.
+- Text representation using iterators and `std::for_each`.
+- A console menu for demonstrating sorting algorithms and a separate graph demonstration.
+- Unit tests written with Catch2 and test coverage measured with gcovr.
+
+## Requirements
+
+- A C++17-compatible compiler
+- CMake 3.20 or newer
+- Catch2 version 3 for unit tests
+- gcovr for coverage reports
+
+## Installation
+
+On macOS, install the development dependencies:
+
+```bash
+brew install cmake catch2 gcovr
+```
+
+From the `lab4` directory, configure and build the project:
+
+```bash
+cmake -S . -B build -DBUILD_TESTING=ON
+cmake --build build
+```
+
+To build only the applications, configure with `-DBUILD_TESTING=OFF`.
+
+## Project structure
 
 ```text
-include/
-  sorting/GnomeSort.hpp       — шаблон Gnome sort
-  sorting/PigeonholeSort.hpp  — шаблон Pigeonhole sort
-  model/Student.hpp           — пользовательский класс
-src/model/Student.cpp        — реализация класса
-cli/main.cpp                 — консольное меню
-tests/                       — unit-тесты Catch2
+graph/
+  include/DirectedGraph.hpp   — graph declarations
+  src/DirectedGraph.tpp       — graph template implementation
+  cli/main.cpp               — graph demonstration
+sorts/
+  include/sorts/             — sorting declarations
+  include/model/Student.hpp  — user-defined class
+  src/                      — sorting templates and Student implementation
+  cli/main.cpp              — sorting menu
+tests/                      — Catch2 unit tests
 CMakeLists.txt
 ```
 
-Шаблоны определены в заголовках: их реализация должна быть видна при
-инстанцировании для нового типа. Обычные методы класса вынесены в `src/`.
+Template implementations are stored in `.tpp` files in `src/` and included
+from the headers so they can be instantiated for user-defined types.
 
-## Сборка и запуск
+## Run the applications
 
-Нужны компилятор C++17, CMake 3.20+ и Catch2 версии 3.
-На macOS зависимости можно установить командой `brew install cmake catch2 gcovr`.
+Run the sorting menu:
 
 ```bash
-cmake -S . -B build
-cmake --build build
-./build/lab4_cli
+./build/sorts_cli
+```
+
+Use the console menu to sort numbers or students with Gnome sort and Pigeonhole sort.
+
+Run the directed graph demonstration:
+
+```bash
+./build/graph_cli
+```
+
+The demonstration creates a graph of cities and prints its vertices, edges,
+vertex and edge counts, and the outgoing neighbors of Minsk.
+
+## Run tests
+
+Run the test suite:
+
+```bash
 ctest --test-dir build --output-on-failure
 ```
 
-Для сборки только приложения, без Catch2: `cmake -S . -B build -DBUILD_TESTING=OFF`.
-
-Меню позволяет ввести числа для сортировки `vector` и отсортировать массив
-студентов по возрасту. Пустой ввод чисел
-создаёт пустую коллекцию, некорректный ввод выводит сообщение об ошибке.
-
-## Использование
-
-```cpp
-#include "sorting/GnomeSort.hpp"
-#include "sorting/PigeonholeSort.hpp"
-#include "model/Student.hpp"
-#include <iterator>
-#include <vector>
-
-int numbers[] = {4, -1, 2, -1};
-sorting::gnome_sort(std::begin(numbers), std::end(numbers));
-sorting::pigeonhole_sort(std::begin(numbers), std::end(numbers));
-
-std::vector<Student> students = {Student("Anna", 21), Student("Ivan", 18)};
-sorting::gnome_sort(students.begin(), students.end(),
-    [](const Student& a, const Student& b) { return a.age() < b.age(); });
-sorting::pigeonhole_sort(students.begin(), students.end(), &Student::age);
-```
-
-## Алгоритмы и ограничения
-
-| Алгоритм | Время | Дополнительная память | Устойчивость |
-|---|---|---|---|
-| Gnome sort | O(n²), O(n) на отсортированных данных | O(1) | Да |
-| Pigeonhole sort | O(n + k) | O(n + k) | Да |
-
-Здесь `k = max_key - min_key + 1`; вычисление ключа и операции с элементами
-считаются O(1).
-
-- **Gnome sort:** сравнивает соседние элементы и при перестановке делает шаг
-  назад. Требует изменяемых двунаправленных итераторов и переставляемых
-  элементов. Компаратор должен задавать строгий слабый порядок; по умолчанию
-  используется `std::less<>`. Поддерживает также строки, вещественные числа
-  и move-only объекты с подходящим компаратором.
-- **Pigeonhole sort:** находит диапазон ключей, раскладывает элементы по
-  ячейкам и собирает в порядке возрастания ключей. Требует изменяемых прямых
-  итераторов, копируемых и присваиваемых элементов, детерминированного
-  целочисленного ключа. По умолчанию ключ — сам элемент. Для объектов нужно
-  передать функцию ключа. Порядок одинаковых ключей сохраняется.
-- Отрицательные и беззнаковые ключи поддерживаются. Четвёртый аргумент
-  `max_buckets` ограничивает число ячеек (по умолчанию 1 000 000).
-  Нулевой лимит вызывает `std::invalid_argument`, превышение диапазона —
-  `std::length_error`; в обоих случаях входные данные не меняются.
-- Обе функции работают с корректным диапазоном итераторов одной коллекции.
-  Pigeonhole sort неприменима к произвольным объектам без целочисленного
-  ключа; для больших разреженных диапазонов она требует слишком много памяти.
-
-Для сравнения: `std::sort` — неустойчивая сортировка сравнениями с O(n log n)
-сравнений. `std::stable_sort` сохраняет порядок эквивалентных элементов,
-поэтому используется в тестах как эталон для обеих устойчивых реализаций.
-
-## Покрытие тестов
+Build and run tests with coverage enabled:
 
 ```bash
 cmake -S . -B build -DBUILD_TESTING=ON -DENABLE_COVERAGE=ON
 cmake --build build
 ctest --test-dir build --output-on-failure
-gcovr --root . --object-directory build \
-  --gcov-executable "$(xcrun --find llvm-cov) gcov" \
-  --filter 'include/.*' --filter 'src/.*' \
-  --print-summary --fail-under-line 91
 ```
 
-В Linux с GCC опцию `--gcov-executable` можно опустить. Покрытие измеряется
-для алгоритмов в `include/` и класса в `src/`; код меню и тестов не входит
-в эту метрику. Тесты проверяют пустые и одноэлементные диапазоны, дубликаты,
-разные порядки входа, случайные данные, устойчивость, пользовательские ключи,
-поддиапазоны, предельные целые значения и исключения.
+Generate a coverage report on macOS with Apple Clang:
+
+```bash
+gcovr --root . --object-directory build \
+  --gcov-executable "$(xcrun --find llvm-cov) gcov" \
+  --filter 'sorts/src/.*' --filter 'graph/src/.*' \
+  --merge-lines --print-summary
+```
+
+On Linux with GCC, omit the `--gcov-executable` option.
+
+## Implementation notes
+
+- Gnome sort is stable and requires mutable bidirectional iterators.
+- Pigeonhole sort is stable and requires forward iterators and integer keys.
+  Its configurable `max_buckets` limit defaults to 1,000,000 because large
+  key ranges require substantial memory.
+- Graph vertices must have unique values. Duplicate vertices and edges are
+  not added; self-loops and missing vertex arguments cause exceptions.
+- Vertex degree counts incoming and outgoing edges. The degree of an existing
+  edge is 2. Adjacency iterators visit outgoing neighbors.
+- Graph comparisons use vertex order and the incidence matrix, not graph isomorphism.
+- Obtain new iterators after structural changes to the graph. Changes to vertex
+  values through iterators must preserve uniqueness.
