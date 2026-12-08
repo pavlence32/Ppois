@@ -98,7 +98,7 @@ Generate a coverage report on macOS with Apple Clang:
 gcovr --root . --object-directory build \
   --gcov-executable "$(xcrun --find llvm-cov) gcov" \
   --filter 'sorts/src/.*' --filter 'graph/src/.*' \
-  --merge-lines --print-summary
+  --print-summary
 ```
 
 On Linux with GCC, omit the `--gcov-executable` option.

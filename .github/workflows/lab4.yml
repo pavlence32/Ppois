@@ -49,16 +49,18 @@ jobs:
             --root . \
             --object-directory build \
             --gcov-executable "$(brew --prefix llvm)/bin/llvm-cov gcov" \
-            --filter 'src/.*' \
+            --filter 'sorts/src/.*' \
+            --filter 'graph/src/.*' \
             --exclude 'tests/.*' \
-            --exclude 'cli/.*' \
+            --exclude 'sorts/cli/.*' \
+            --exclude 'graph/cli/.*' \
             --exclude 'build/.*' \
             --print-summary \
             --fail-under-line 91
 
       - name: Lint Lab 4
         run: |
-          find lab4/src -name '*.cpp' -print0 | \
+          find lab4/sorts/src lab4/graph/src -name '*.cpp' -print0 | \
             xargs -0 clang-tidy -p lab4/build \
               --checks='-*,clang-analyzer-*' \
               --warnings-as-errors='clang-analyzer-*'
@@ -85,12 +87,13 @@ jobs:
             -DENABLE_COVERAGE=OFF
 
       - name: Build Lab 4 CLI
-        run: cmake --build lab4/release-build --target lab4_cli --parallel 2
+        run: cmake --build lab4/release-build --target sorts_cli graph_cli --parallel 2
 
       - name: Prepare release archive
         run: |
           mkdir -p release
-          cp lab4/release-build/lab4_cli release/lab4_cli
+          cp lab4/release-build/sorts_cli release/sorts_cli
+          cp lab4/release-build/graph_cli release/graph_cli
           tar -czf lab4-macos.tar.gz -C release .
 
       - name: Upload release artifact
