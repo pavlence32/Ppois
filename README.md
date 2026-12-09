@@ -9,6 +9,7 @@
 | 1 | C++17 | [Kubick](./lab1/Kubick), [Markov](./lab1/Markov) | Doxygen |
 | 2 | C++17 | Hotel management system | — |
 | 3 | C++17 | [Factory management system](./lab3) | [README](./lab3/README.md) |
+| 4 | C++17 | [Gnome/Pigeonhole sort, directed graph (incidence matrix)](./lab4) | [README](./lab4/README.md) |
 
 ## Requirements
 
