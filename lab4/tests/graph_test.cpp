@@ -160,3 +160,37 @@ TEST_CASE("Filtered iterators reject decrement before their first matching eleme
     REQUIRE_THROWS_AS(g.erase(Graph::iterator{}), std::invalid_argument);
     REQUIRE_THROWS_AS(g.erase(g.edges_end()), std::invalid_argument);
 }
+
+TEST_CASE("Graph prints incidence matrix and vertex legend")
+{
+    Graph g;
+    std::ostringstream empty_out;
+    g.print_incidence_matrix(empty_out);
+    REQUIRE(empty_out.str() == "(empty)\n");
+
+    g.add_vertex("A");
+    g.add_vertex("B");
+    std::ostringstream no_edges_out;
+    g.print_incidence_matrix(no_edges_out);
+    REQUIRE(no_edges_out.str() ==
+            "(no edges)\n"
+            "\n"
+            "0 - A\n"
+            "1 - B\n");
+
+    g.add_vertex("C");
+    g.add_edge("A", "B");
+    g.add_edge("B", "C");
+    std::ostringstream matrix_out;
+    g.print_incidence_matrix(matrix_out);
+    REQUIRE(matrix_out.str() ==
+            "  | e0 e1\n"
+            "--+------\n"
+            "0 | -1  0\n"
+            "1 |  1 -1\n"
+            "2 |  0  1\n"
+            "\n"
+            "0 - A\n"
+            "1 - B\n"
+            "2 - C\n");
+}

@@ -1,7 +1,9 @@
 #pragma once
 
 #include <algorithm>
+#include <iomanip>
 #include <stdexcept>
+#include <string>
 
 namespace graph
 {
@@ -202,6 +204,50 @@ template<class T> bool DirectedGraph<T>::remove_vertex(const T& value)
 }
 
 template<class T> void DirectedGraph<T>::clear() noexcept { vertices_.clear(); incidence_.clear(); }
+
+template<class T>
+void DirectedGraph<T>::print_incidence_matrix(std::ostream& out) const
+{
+    if (vertices_.empty())
+    {
+        out << "(empty)\n";
+        return;
+    }
+
+    const auto edges = edge_count();
+    if (edges == 0)
+    {
+        out << "(no edges)\n";
+    }
+    else
+    {
+        const auto row_width = std::to_string(vertices_.size() - 1).size();
+        const auto col_width = std::max<size_type>(2, std::to_string(edges - 1).size() + 1);
+        const auto saved_flags = out.flags();
+        out << std::right;
+
+        out << std::string(row_width, ' ') << " |";
+        for (size_type col = 0; col < edges; ++col)
+            out << ' ' << std::setw(static_cast<int>(col_width)) << ('e' + std::to_string(col));
+        out << '\n';
+
+        out << std::string(row_width + 1, '-') << '+'
+            << std::string(edges * (col_width + 1), '-') << '\n';
+
+        for (size_type row = 0; row < vertices_.size(); ++row)
+        {
+            out << std::setw(static_cast<int>(row_width)) << row << " |";
+            for (size_type col = 0; col < edges; ++col)
+                out << ' ' << std::setw(static_cast<int>(col_width)) << static_cast<int>(incidence_[row][col]);
+            out << '\n';
+        }
+        out.flags(saved_flags);
+    }
+
+    out << '\n';
+    for (size_type row = 0; row < vertices_.size(); ++row)
+        out << row << " - " << vertices_[row] << '\n';
+}
 
 template<class T> typename DirectedGraph<T>::iterator DirectedGraph<T>::begin() { return {this, 0}; }
 template<class T> typename DirectedGraph<T>::iterator DirectedGraph<T>::end() { return {this, vertex_count()}; }

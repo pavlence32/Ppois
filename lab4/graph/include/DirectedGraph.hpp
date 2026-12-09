@@ -105,6 +105,7 @@ public:
     bool remove_edge(const T& from, const T& to);
     bool remove_vertex(const T& value);
     void clear() noexcept;
+    void print_incidence_matrix(std::ostream& out) const;
 
     iterator begin(); iterator end();
     const_iterator begin() const; const_iterator end() const;
