@@ -25,7 +25,6 @@ std::vector<int> ProductionTimer::update(std::map<int, WorkOrder>& orders,
         const auto minutes = std::chrono::duration_cast<std::chrono::minutes>(now - tick).count();
         if (minutes <= 0)
             continue;
-        // No order needs more than 100 minutes to finish.
         order.advance_minutes(static_cast<int>(std::min(minutes, decltype(minutes)(100))));
         tick += std::chrono::minutes(minutes);
         if (order.is_complete())
