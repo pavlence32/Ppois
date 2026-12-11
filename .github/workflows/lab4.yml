@@ -29,74 +29,124 @@ jobs:
           echo "CC=$(brew --prefix llvm)/bin/clang" >> "$GITHUB_ENV"
           echo "CXX=$(brew --prefix llvm)/bin/clang++" >> "$GITHUB_ENV"
 
-      - name: Configure Lab 4
+      # Sorts: Debug
+      - name: Configure Sorts
         run: |
-          cmake -S lab4 -B lab4/build \
+          cmake \
+            -S lab4/sorts \
+            -B lab4/sorts/build \
             -DCMAKE_BUILD_TYPE=Debug \
             -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
             -DENABLE_COVERAGE=ON
 
-      - name: Build Lab 4 tests
-        run: cmake --build lab4/build --target lab4_tests --parallel 2
+      - name: Build Sorts
+        run: cmake --build lab4/sorts/build --parallel
 
-      - name: Test Lab 4
-        run: ctest --test-dir lab4/build --output-on-failure --no-tests=error
+      - name: Test Sorts
+        run: |
+          ctest \
+            --test-dir lab4/sorts/build \
+            --output-on-failure \
+            --no-tests=error
 
-      - name: Check line coverage (at least 91 percent)
-        working-directory: lab4
+      - name: Coverage Sorts
+        working-directory: lab4/sorts
         run: |
           gcovr \
             --root . \
             --object-directory build \
             --gcov-executable "$(brew --prefix llvm)/bin/llvm-cov gcov" \
-            --filter 'sorts/src/.*' \
-            --filter 'graph/src/.*' \
+            --filter 'src/.*' \
             --exclude 'tests/.*' \
-            --exclude 'sorts/cli/.*' \
-            --exclude 'graph/cli/.*' \
+            --exclude 'cli/.*' \
             --exclude 'build/.*' \
             --print-summary \
             --fail-under-line 91
 
-      - name: Lint Lab 4
+      - name: Lint Sorts
+        working-directory: lab4/sorts
         run: |
-          find lab4/sorts/src lab4/graph/src -name '*.cpp' -print0 | \
-            xargs -0 clang-tidy -p lab4/build \
-              --checks='-*,clang-analyzer-*' \
-              --warnings-as-errors='clang-analyzer-*'
+          clang-tidy src/Student.cpp cli/main.cpp -p build \
+            --checks='-*,clang-analyzer-*' \
+            --warnings-as-errors='clang-analyzer-*'
 
-  build:
-    name: Build Lab 4 release
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: macos-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Install dependencies
+      # Graph: Debug
+      - name: Configure Graph
         run: |
-          brew update
-          brew install cmake catch2
+          cmake \
+            -S lab4/graph \
+            -B lab4/graph/build \
+            -DCMAKE_BUILD_TYPE=Debug \
+            -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
+            -DENABLE_COVERAGE=ON
 
-      - name: Configure Lab 4 release
+      - name: Build Graph
+        run: cmake --build lab4/graph/build --parallel
+
+      - name: Test Graph
         run: |
-          cmake -S lab4 -B lab4/release-build \
+          ctest \
+            --test-dir lab4/graph/build \
+            --output-on-failure \
+            --no-tests=error
+
+      - name: Coverage Graph
+        working-directory: lab4/graph
+        run: |
+          gcovr \
+            --root . \
+            --object-directory build \
+            --gcov-executable "$(brew --prefix llvm)/bin/llvm-cov gcov" \
+            --filter 'src/.*' \
+            --exclude 'tests/.*' \
+            --exclude 'cli/.*' \
+            --exclude 'build/.*' \
+            --print-summary \
+            --fail-under-line 91
+
+      - name: Lint Graph
+        working-directory: lab4/graph
+        run: |
+          clang-tidy cli/main.cpp -p build \
+            --checks='-*,clang-analyzer-*' \
+            --warnings-as-errors='clang-analyzer-*'
+
+      # Release builds for macOS
+      - name: Configure Sorts Release
+        run: |
+          cmake \
+            -S lab4/sorts \
+            -B lab4/sorts/release-build \
             -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF \
             -DENABLE_COVERAGE=OFF
 
-      - name: Build Lab 4 CLI
-        run: cmake --build lab4/release-build --target sorts_cli graph_cli --parallel 2
+      - name: Build Sorts Release
+        run: cmake --build lab4/sorts/release-build --parallel
 
-      - name: Prepare release archive
+      - name: Configure Graph Release
+        run: |
+          cmake \
+            -S lab4/graph \
+            -B lab4/graph/release-build \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBUILD_TESTING=OFF \
+            -DENABLE_COVERAGE=OFF
+
+      - name: Build Graph Release
+        run: cmake --build lab4/graph/release-build --parallel
+
+      - name: Prepare release files
         run: |
           mkdir -p release
-          cp lab4/release-build/sorts_cli release/sorts_cli
-          cp lab4/release-build/graph_cli release/graph_cli
+
+          cp lab4/sorts/release-build/sorts_cli release/sorts_cli
+          cp lab4/graph/release-build/graph_cli release/graph_cli
+
           tar -czf lab4-macos.tar.gz -C release .
 
-      - name: Upload release artifact
+      - name: Upload build artifact
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         uses: actions/upload-artifact@v4
         with:
           name: lab4-macos
@@ -106,7 +156,7 @@ jobs:
 
   release:
     name: Create GitHub Release
-    needs: build
+    needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: macos-latest
 
@@ -114,13 +164,13 @@ jobs:
       contents: write
 
     steps:
-      - name: Download release artifact
+      - name: Download artifact
         uses: actions/download-artifact@v4
         with:
           name: lab4-macos
           path: release
 
-      - name: Publish GitHub Release
+      - name: Publish Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: lab4-${{ github.run_number }}
