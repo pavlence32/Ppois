@@ -24,7 +24,7 @@ typename DirectedGraph<T>::size_type
 DirectedGraph<T>::find_edge(size_type from, size_type to) const
 {
     for (size_type col = 0; col < edge_count(); ++col)
-        if (incidence_[from][col] == -1 && incidence_[to][col] == 1) return col;
+        if (incidence_[from][col] == 1 && incidence_[to][col] == -1) return col;
     return edge_count();
 }
 
@@ -34,8 +34,8 @@ typename DirectedGraph<T>::edge_type DirectedGraph<T>::edge_at(size_type col) co
     size_type from = vertices_.size(), to = vertices_.size();
     for (size_type row = 0; row < vertices_.size(); ++row)
     {
-        if (incidence_[row][col] == -1) from = row;
-        else if (incidence_[row][col] == 1) to = row;
+        if (incidence_[row][col] == 1) from = row;
+        else if (incidence_[row][col] == -1) to = row;
     }
     return {vertices_.at(from), vertices_.at(to)};
 }
@@ -179,8 +179,8 @@ template<class T> bool DirectedGraph<T>::add_edge(const T& from, const T& to)
     if (source == target) throw std::invalid_argument("Self-loops are not supported");
     if (find_edge(source, target) != edge_count()) return false;
     for (auto& row : incidence_) row.push_back(0);
-    incidence_[source].back() = -1;
-    incidence_[target].back() = 1;
+    incidence_[source].back() = 1;
+    incidence_[target].back() = -1;
     return true;
 }
 

@@ -4,8 +4,9 @@
 
 namespace sorting
 {
-struct IdentityKey
+class IdentityKey
 {
+public:
     template<typename T>
     const T& operator()(const T& value) const;
 };

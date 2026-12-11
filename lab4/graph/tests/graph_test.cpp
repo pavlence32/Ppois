@@ -186,9 +186,9 @@ TEST_CASE("Graph prints incidence matrix and vertex legend")
     REQUIRE(matrix_out.str() ==
             "  | e0 e1\n"
             "--+------\n"
-            "0 | -1  0\n"
-            "1 |  1 -1\n"
-            "2 |  0  1\n"
+            "0 |  1  0\n"
+            "1 | -1  1\n"
+            "2 |  0 -1\n"
             "\n"
             "0 - A\n"
             "1 - B\n"

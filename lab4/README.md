@@ -29,11 +29,14 @@ On macOS, install the development dependencies:
 brew install cmake catch2 gcovr
 ```
 
-From the `lab4` directory, configure and build the project:
+From the `lab4` directory, configure and build each subproject separately:
 
 ```bash
-cmake -S . -B build -DBUILD_TESTING=ON
-cmake --build build
+cmake -S sorts -B sorts/build -DBUILD_TESTING=ON
+cmake --build sorts/build
+
+cmake -S graph -B graph/build -DBUILD_TESTING=ON
+cmake --build graph/build
 ```
 
 To build only the applications, configure with `-DBUILD_TESTING=OFF`.
@@ -44,14 +47,18 @@ To build only the applications, configure with `-DBUILD_TESTING=OFF`.
 graph/
   include/DirectedGraph.hpp   — graph declarations
   src/DirectedGraph.tpp       — graph template implementation
-  cli/main.cpp               — graph demonstration
+  cli/main.cpp                — graph demonstration
+  tests/                      — Catch2 unit tests for graph
+  build/                      — graph build directory
+  CMakeLists.txt
 sorts/
-  include/sorts/             — sorting declarations
-  include/model/Student.hpp  — user-defined class
-  src/                      — sorting templates and Student implementation
-  cli/main.cpp              — sorting menu
-tests/                      — Catch2 unit tests
-CMakeLists.txt
+  include/sorts/              — sorting declarations
+  include/model/Student.hpp   — user-defined class
+  src/                        — sorting templates and Student implementation
+  cli/main.cpp                — sorting menu
+  tests/                      — Catch2 unit tests for sorts
+  build/                      — sorts build directory
+  CMakeLists.txt
 ```
 
 Template implementations are stored in `.tpp` files in `src/` and included
@@ -62,7 +69,7 @@ from the headers so they can be instantiated for user-defined types.
 Run the sorting menu:
 
 ```bash
-./build/sorts_cli
+./sorts/build/sorts_cli
 ```
 
 Use the console menu to sort numbers or students with Gnome sort and Pigeonhole sort.
@@ -70,7 +77,7 @@ Use the console menu to sort numbers or students with Gnome sort and Pigeonhole 
 Run the directed graph demonstration:
 
 ```bash
-./build/graph_cli
+./graph/build/graph_cli
 ```
 
 The demonstration creates a graph of cities and prints its vertices, edges,
@@ -78,26 +85,36 @@ vertex and edge counts, and the outgoing neighbors of Minsk.
 
 ## Run tests
 
-Run the test suite:
+Run the test suites:
 
 ```bash
-ctest --test-dir build --output-on-failure
+ctest --test-dir sorts/build --output-on-failure
+ctest --test-dir graph/build --output-on-failure
 ```
 
 Build and run tests with coverage enabled:
 
 ```bash
-cmake -S . -B build -DBUILD_TESTING=ON -DENABLE_COVERAGE=ON
-cmake --build build
-ctest --test-dir build --output-on-failure
+cmake -S sorts -B sorts/build -DBUILD_TESTING=ON -DENABLE_COVERAGE=ON
+cmake --build sorts/build
+ctest --test-dir sorts/build --output-on-failure
+
+cmake -S graph -B graph/build -DBUILD_TESTING=ON -DENABLE_COVERAGE=ON
+cmake --build graph/build
+ctest --test-dir graph/build --output-on-failure
 ```
 
-Generate a coverage report on macOS with Apple Clang:
+Generate coverage reports on macOS with Apple Clang:
 
 ```bash
-gcovr --root . --object-directory build \
+gcovr --root sorts --object-directory sorts/build \
   --gcov-executable "$(xcrun --find llvm-cov) gcov" \
-  --filter 'sorts/src/.*' --filter 'graph/src/.*' \
+  --filter 'sorts/src/.*' \
+  --print-summary
+
+gcovr --root graph --object-directory graph/build \
+  --gcov-executable "$(xcrun --find llvm-cov) gcov" \
+  --filter 'graph/src/.*' \
   --print-summary
 ```
 
